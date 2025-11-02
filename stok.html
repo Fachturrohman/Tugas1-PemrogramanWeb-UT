@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stok Bahan Ajar - SITTA UT</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <!-- Vue.js 3 CDN -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+      /* Minimal style biar modal terlihat */
+      .modal {
+        display: flex;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.4);
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+      }
+      .modal-content {
+        background: #fff;
+        border-radius: 10px;
+        width: 400px;
+        padding: 20px;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+        position: relative;
+        animation: fadeIn 0.3s ease;
+      }
+      .modal-content h2 {
+        margin-bottom: 15px;
+      }
+      .modal-content .close {
+        position: absolute;
+        top: 10px;
+        right: 15px;
+        font-size: 22px;
+        cursor: pointer;
+      }
+      .form-group {
+        margin-bottom: 10px;
+      }
+      .form-group label {
+        display: block;
+        margin-bottom: 4px;
+        font-weight: bold;
+      }
+      .form-group input,
+      .form-group select {
+        width: 100%;
+        padding: 8px;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+      }
+      .form-actions {
+        text-align: right;
+        margin-top: 10px;
+      }
+      .btn-primary {
+        background: #1976d2;
+        color: white;
+        border: none;
+        padding: 8px 14px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      .btn-secondary {
+        background: #aaa;
+        color: white;
+        border: none;
+        padding: 8px 14px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      .btn-edit,
+      .btn-delete,
+      .btn-detail {
+        padding: 5px 10px;
+        border-radius: 5px;
+        border: none;
+        cursor: pointer;
+        margin: 0 2px;
+      }
+      .btn-edit {
+        background: #ffb300;
+        color: white;
+      }
+      .btn-delete {
+        background: #e53935;
+        color: white;
+      }
+      .btn-detail {
+        background: #43a047;
+        color: white;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: scale(0.9);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <div class="dashboard-wrapper">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+          <div class="sidebar-header">
+            <h2>SITTA</h2>
+            <p>Universitas Terbuka</p>
+          </div>
+          <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-item">🏠 Dashboard</a>
+            <a href="stok.html" class="nav-item active"
+              >📚 Informasi Bahan Ajar</a
+            >
+            <a href="tracking.html" class="nav-item">📦 Tracking Pengiriman</a>
+            <a href="dashboard.html#histori" class="nav-item"
+              >🕐 Histori Transaksi</a
+            >
+            <a href="#" @click.prevent="handleLogout" class="nav-item logout"
+              >🚪 Logout</a
+            >
+          </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+          <header class="content-header">
+            <h1>Informasi Stok Bahan Ajar</h1>
+            <button @click="openModal('add')" class="btn-primary">
+              + Tambah Bahan Ajar
+            </button>
+          </header>
+
+          <div class="stok-content">
+            <div class="filter-section">
+              <input
+                type="text"
+                v-model="searchQuery"
+                @input="applyFilter"
+                placeholder="Cari berdasarkan kode atau nama bahan ajar..."
+                class="search-input"
+              />
+              <select
+                v-model="filterJenis"
+                @change="applyFilter"
+                class="filter-select"
+              >
+                <option value="">Semua Jenis</option>
+                <option value="BMP">BMP</option>
+                <option value="Non-BMP">Non-BMP</option>
+              </select>
+            </div>
+
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>No</th>
+                    <th>Kode Lokasi</th>
+                    <th>Kode Barang</th>
+                    <th>Nama Bahan Ajar</th>
+                    <th>Jenis</th>
+                    <th>Edisi</th>
+                    <th>Stok</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-if="filteredData.length === 0">
+                    <td colspan="8" style="text-align: center; padding: 30px">
+                      Tidak ada data bahan ajar
+                    </td>
+                  </tr>
+                  <tr v-for="(item,index) in filteredData" :key="index">
+                    <td>{{ index + 1 }}</td>
+                    <td>{{ item.kodeLokasi }}</td>
+                    <td>{{ item.kodeBarang }}</td>
+                    <td>{{ item.namaBarang }}</td>
+                    <td>{{ item.jenisBarang }}</td>
+                    <td>{{ item.edisi }}</td>
+                    <td>{{ item.stok }}</td>
+                    <td>
+                      <button @click="showDetail(item)" class="btn-detail">
+                        Detail
+                      </button>
+                      <button
+                        @click="openModal('edit', index)"
+                        class="btn-edit"
+                      >
+                        Edit
+                      </button>
+                      <button @click="deleteData(index)" class="btn-delete">
+                        Hapus
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="table-summary">
+              <p>
+                Total: <strong>{{ filteredData.length }}</strong> item | Total
+                Stok: <strong>{{ totalStok }}</strong>
+              </p>
+            </div>
+          </div>
+        </main>
+      </div>
+
+      <!-- Modal Tambah/Edit -->
+      <div v-show="showModal" class="modal" @click.self="closeModal">
+        <div class="modal-content">
+          <span class="close" @click="closeModal">&times;</span>
+          <h2>{{ modalTitle }}</h2>
+          <form @submit.prevent="handleSubmit">
+            <div class="form-group">
+              <label>Kode Lokasi</label>
+              <input
+                v-model="formData.kodeLokasi"
+                required
+                placeholder="contoh: 0JKT01"
+              />
+            </div>
+            <div class="form-group">
+              <label>Kode Barang</label>
+              <input
+                v-model="formData.kodeBarang"
+                required
+                placeholder="contoh: EKMA4216"
+              />
+            </div>
+            <div class="form-group">
+              <label>Nama Bahan Ajar</label>
+              <input v-model="formData.namaBarang" required />
+            </div>
+            <div class="form-group">
+              <label>Jenis Barang</label>
+              <select v-model="formData.jenisBarang" required>
+                <option value="">Pilih Jenis</option>
+                <option value="BMP">BMP</option>
+                <option value="Non-BMP">Non-BMP</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Edisi</label>
+              <input
+                v-model="formData.edisi"
+                required
+                placeholder="contoh: 2"
+              />
+            </div>
+            <div class="form-group">
+              <label>Stok</label>
+              <input
+                type="number"
+                v-model.number="formData.stok"
+                min="0"
+                required
+                placeholder="contoh: 100"
+              />
+            </div>
+            <div class="form-actions">
+              <button type="button" @click="closeModal" class="btn-secondary">
+                Batal
+              </button>
+              <button type="submit" class="btn-primary">Simpan</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script>
+      const { createApp } = Vue;
+
+      createApp({
+        data() {
+          return {
+            bahanAjarList: [...dataBahanAjar],
+            filteredData: [],
+            searchQuery: "",
+            filterJenis: "",
+            showModal: false,
+            modalMode: "add",
+            editIndex: -1,
+            formData: {
+              kodeLokasi: "",
+              kodeBarang: "",
+              namaBarang: "",
+              jenisBarang: "",
+              edisi: "",
+              stok: 0,
+            },
+          };
+        },
+        computed: {
+          modalTitle() {
+            return this.modalMode === "add"
+              ? "Tambah Bahan Ajar"
+              : "Edit Bahan Ajar";
+          },
+          totalStok() {
+            return this.filteredData.reduce((s, i) => s + i.stok, 0);
+          },
+        },
+        methods: {
+          applyFilter() {
+            let data = this.bahanAjarList;
+            if (this.searchQuery) {
+              const q = this.searchQuery.toLowerCase();
+              data = data.filter(
+                (i) =>
+                  i.kodeBarang.toLowerCase().includes(q) ||
+                  i.namaBarang.toLowerCase().includes(q)
+              );
+            }
+            if (this.filterJenis) {
+              data = data.filter((i) => i.jenisBarang === this.filterJenis);
+            }
+            this.filteredData = data;
+          },
+
+          openModal(mode, index = -1) {
+            this.modalMode = mode;
+            this.showModal = true;
+            if (mode === "edit") {
+              this.editIndex = index;
+              this.formData = { ...this.bahanAjarList[index] };
+            } else {
+              this.resetForm();
+            }
+          },
+
+          closeModal() {
+            this.showModal = false;
+            this.resetForm();
+          },
+
+          resetForm() {
+            this.formData = {
+              kodeLokasi: "",
+              kodeBarang: "",
+              namaBarang: "",
+              jenisBarang: "",
+              edisi: "",
+              stok: 0,
+            };
+            this.editIndex = -1;
+          },
+
+          async handleSubmit() {
+            const f = this.formData;
+            if (
+              !f.kodeLokasi ||
+              !f.kodeBarang ||
+              !f.namaBarang ||
+              !f.jenisBarang ||
+              !f.edisi
+            ) {
+              Swal.fire("Error", "Semua field harus diisi!", "error");
+              return;
+            }
+
+            if (this.modalMode === "add") {
+              const duplicate = this.bahanAjarList.find(
+                (i) => i.kodeBarang === f.kodeBarang.toUpperCase()
+              );
+              if (duplicate) {
+                Swal.fire(
+                  "Duplikat",
+                  "Kode barang sudah digunakan!",
+                  "warning"
+                );
+                return;
+              }
+            }
+
+            const newData = {
+              kodeLokasi: f.kodeLokasi.toUpperCase(),
+              kodeBarang: f.kodeBarang.toUpperCase(),
+              namaBarang: f.namaBarang,
+              jenisBarang: f.jenisBarang,
+              edisi: f.edisi,
+              stok: f.stok,
+              cover: "img/default.jpg",
+            };
+
+            if (this.modalMode === "add") {
+              this.bahanAjarList.push(newData);
+              Swal.fire(
+                "Berhasil",
+                "Bahan ajar berhasil ditambahkan!",
+                "success"
+              );
+            } else {
+              this.bahanAjarList[this.editIndex] = newData;
+              Swal.fire("Berhasil", "Data berhasil diperbarui!", "success");
+            }
+
+            this.applyFilter();
+            this.closeModal();
+          },
+
+          async deleteData(index) {
+            const item = this.bahanAjarList[index];
+            const result = await Swal.fire({
+              title: "Hapus Data?",
+              text: `Yakin ingin menghapus "${item.namaBarang}"?`,
+              icon: "warning",
+              showCancelButton: true,
+              confirmButtonText: "Ya, hapus",
+              cancelButtonText: "Batal",
+            });
+
+            if (result.isConfirmed) {
+              this.bahanAjarList.splice(index, 1);
+              this.applyFilter();
+              Swal.fire("Terhapus!", "Data berhasil dihapus.", "success");
+            }
+          },
+
+          showDetail(item) {
+            Swal.fire({
+              title: item.namaBarang,
+              html: `
+                <p><strong>Kode Lokasi:</strong> ${item.kodeLokasi}</p>
+                <p><strong>Kode Barang:</strong> ${item.kodeBarang}</p>
+                <p><strong>Jenis:</strong> ${item.jenisBarang}</p>
+                <p><strong>Edisi:</strong> ${item.edisi}</p>
+                <p><strong>Stok:</strong> ${item.stok}</p>
+                <img src="${item.cover}" alt="cover" style="width:120px;margin-top:10px;border-radius:8px;">
+              `,
+              icon: "info",
+              confirmButtonText: "Tutup",
+            });
+          },
+
+          async handleLogout() {
+            const res = await Swal.fire({
+              title: "Logout?",
+              text: "Apakah Anda yakin ingin keluar?",
+              icon: "question",
+              showCancelButton: true,
+              confirmButtonText: "Ya, logout",
+              cancelButtonText: "Batal",
+            });
+            if (res.isConfirmed) {
+              sessionStorage.removeItem("isLoggedIn");
+              sessionStorage.removeItem("userData");
+              window.location.href = "login.html";
+            }
+          },
+        },
+        mounted() {
+          this.applyFilter();
+          const isLoggedIn = sessionStorage.getItem("isLoggedIn");
+          if (!isLoggedIn) {
+            Swal.fire(
+              "Login Diperlukan",
+              "Silakan login terlebih dahulu!",
+              "warning"
+            ).then(() => (window.location.href = "login.html"));
+          }
+        },
+      }).mount("#app");
+    </script>
+  </body>
+</html>

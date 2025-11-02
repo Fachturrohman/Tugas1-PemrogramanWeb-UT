@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tracking Pengiriman - SITTA UT</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <!-- Vue.js 3 CDN -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  </head>
+  <body>
+    <div id="app">
+      <div class="dashboard-wrapper">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+          <div class="sidebar-header">
+            <h2>SITTA</h2>
+            <p>Universitas Terbuka</p>
+          </div>
+          <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-item">
+              <span class="nav-icon">🏠</span>
+              Dashboard
+            </a>
+            <a href="stok.html" class="nav-item">
+              <span class="nav-icon">📚</span>
+              Informasi Bahan Ajar
+            </a>
+            <a href="tracking.html" class="nav-item active">
+              <span class="nav-icon">📦</span>
+              Tracking Pengiriman
+            </a>
+            <a href="dashboard.html#histori" class="nav-item">
+              <span class="nav-icon">🕐</span>
+              Histori Transaksi
+            </a>
+            <a href="#" @click.prevent="handleLogout" class="nav-item logout">
+              <span class="nav-icon">🚪</span>
+              Logout
+            </a>
+          </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+          <header class="content-header">
+            <h1>Tracking Pengiriman Bahan Ajar</h1>
+          </header>
+
+          <div class="tracking-content">
+            <section class="search-section">
+              <h2>Cari Delivery Order</h2>
+              <form @submit.prevent="handleSearch" class="tracking-form">
+                <div class="form-group-inline">
+                  <input
+                    type="text"
+                    v-model="searchDO"
+                    placeholder="Masukkan Nomor Delivery Order (contoh: 2023001234)"
+                    required
+                  />
+                  <button type="submit" class="btn-search">Cari</button>
+                </div>
+              </form>
+              <p style="margin-top: 10px; color: #666; font-size: 0.9em">
+                💡 Contoh NO DO: <strong>2023001234</strong> atau
+                <strong>2023005678</strong>
+              </p>
+            </section>
+
+            <section v-show="showResult" class="tracking-result">
+              <div class="result-header">
+                <h2>Detail Pengiriman</h2>
+                <span
+                  :class="['status-badge', getStatusClass(trackingData.status)]"
+                >
+                  {{ trackingData.status }}
+                </span>
+              </div>
+
+              <div class="tracking-info">
+                <div class="info-card">
+                  <h3>Informasi Penerima</h3>
+                  <div class="info-row">
+                    <span class="info-label">Nama Penerima:</span>
+                    <span class="info-value">{{ trackingData.nama }}</span>
+                  </div>
+                  <div class="info-row">
+                    <span class="info-label">Nomor DO:</span>
+                    <span class="info-value">{{ trackingData.nomorDO }}</span>
+                  </div>
+                </div>
+
+                <div class="info-card">
+                  <h3>Detail Pengiriman</h3>
+                  <div class="info-row">
+                    <span class="info-label">Ekspedisi:</span>
+                    <span class="info-value">{{ trackingData.ekspedisi }}</span>
+                  </div>
+                  <div class="info-row">
+                    <span class="info-label">Tanggal Kirim:</span>
+                    <span class="info-value"
+                      >{{ formatTanggal(trackingData.tanggalKirim) }}</span
+                    >
+                  </div>
+                  <div class="info-row">
+                    <span class="info-label">Paket:</span>
+                    <span class="info-value">{{ trackingData.paket }}</span>
+                  </div>
+                  <div class="info-row">
+                    <span class="info-label">Total Pembayaran:</span>
+                    <span class="info-value">{{ trackingData.total }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="progress-section">
+                <h3>Status Pengiriman</h3>
+                <div class="progress-bar">
+                  <div
+                    class="progress-fill"
+                    :style="{ width: progressPercent + '%' }"
+                  ></div>
+                </div>
+                <p class="progress-text">{{ progressPercent }}% Complete</p>
+              </div>
+
+              <div class="timeline-section">
+                <h3>Riwayat Pengiriman</h3>
+                <div class="timeline">
+                  <div
+                    v-for="(item, index) in trackingData.perjalanan"
+                    :key="index"
+                    class="timeline-item"
+                  >
+                    <div class="timeline-date">
+                      {{ formatDateTime(item.waktu) }}
+                    </div>
+                    <div class="timeline-status">{{ item.keterangan }}</div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script>
+      const { createApp } = Vue;
+
+      createApp({
+        data() {
+          return {
+            searchDO: "",
+            showResult: false,
+            trackingData: {
+              nomorDO: "",
+              nama: "",
+              status: "",
+              ekspedisi: "",
+              tanggalKirim: "",
+              paket: "",
+              total: "",
+              perjalanan: [],
+            },
+            progressPercent: 0,
+          };
+        },
+        methods: {
+          handleSearch() {
+            const noDO = this.searchDO.trim();
+
+            // Validasi input
+            if (!noDO) {
+              alert("Nomor Delivery Order tidak boleh kosong!");
+              return;
+            }
+
+            // Cari data tracking
+            const data = dataTracking[noDO];
+
+            if (data) {
+              // Data ditemukan
+              this.trackingData = data;
+              this.showResult = true;
+
+              // Hitung progress berdasarkan status
+              this.calculateProgress(data.status, data.perjalanan.length);
+
+              // Scroll ke hasil
+              setTimeout(() => {
+                document.querySelector(".tracking-result").scrollIntoView({
+                  behavior: "smooth",
+                  block: "start",
+                });
+              }, 100);
+            } else {
+              // Data tidak ditemukan
+              alert(
+                `Nomor Delivery Order "${noDO}" tidak ditemukan!\n\nSilakan periksa kembali nomor DO Anda.\n\nContoh: 2023001234 atau 2023005678`
+              );
+              this.showResult = false;
+            }
+          },
+
+          calculateProgress(status, steps) {
+            // Hitung progress berdasarkan status
+            if (status === "Dikirim" || status === "Selesai Antar") {
+              this.progressPercent = 100;
+            } else if (status === "Dalam Perjalanan") {
+              // Progress berdasarkan jumlah langkah perjalanan
+              this.progressPercent = Math.min(
+                Math.floor((steps / 6) * 100),
+                90
+              );
+            } else {
+              this.progressPercent = 25;
+            }
+          },
+
+          formatTanggal(dateString) {
+            if (!dateString) return "-";
+            const date = new Date(dateString);
+            return date.toLocaleDateString("id-ID", {
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+            });
+          },
+
+          formatDateTime(dateTimeString) {
+            if (!dateTimeString) return "-";
+            const [datePart, timePart] = dateTimeString.split(" ");
+            const date = new Date(datePart);
+
+            const formattedDate = date.toLocaleDateString("id-ID", {
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+            });
+
+            return `${formattedDate}, ${timePart}`;
+          },
+
+          getStatusClass(status) {
+            if (status === "Dikirim" || status === "Selesai Antar") {
+              return "status-selesai";
+            }
+            return "status-proses";
+          },
+
+          handleLogout() {
+            if (confirm("Apakah Anda yakin ingin logout?")) {
+              sessionStorage.removeItem("isLoggedIn");
+              sessionStorage.removeItem("userData");
+              window.location.href = "login.html";
+            }
+          },
+        },
+        mounted() {
+          // Cek login status
+          const isLoggedIn = sessionStorage.getItem("isLoggedIn");
+          if (!isLoggedIn) {
+            alert("Silakan login terlebih dahulu!");
+            window.location.href = "login.html";
+          }
+        },
+      }).mount("#app");
+    </script>
+  </body>
+</html>

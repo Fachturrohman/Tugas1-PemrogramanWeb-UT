@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login - SITTA Universitas Terbuka</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <!-- Vue.js 3 CDN -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <!-- SweetAlert2 CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+      /* === Modal Styling === */
+      .modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.6);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease;
+        z-index: 1000;
+      }
+
+      .modal.show {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .modal-content {
+        background: #fff;
+        border-radius: 15px;
+        padding: 25px;
+        width: 90%;
+        max-width: 450px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        animation: slideUp 0.3s ease;
+        position: relative;
+      }
+
+      @keyframes slideUp {
+        from {
+          transform: translateY(40px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .close {
+        position: absolute;
+        right: 15px;
+        top: 10px;
+        cursor: pointer;
+        font-size: 20px;
+        color: #555;
+      }
+
+      .btn-submit {
+        background-color: #007bff;
+        color: white;
+        padding: 10px;
+        border: none;
+        width: 100%;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+
+      .btn-submit:hover {
+        background-color: #0056b3;
+      }
+
+      .modal-content .btn-submit {
+        margin-top: 15px;
+        background-color: #007bff;
+        color: white;
+        padding: 10px;
+        border: none;
+        width: 100%;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+
+      .modal-content .btn-submit:hover {
+        background-color: #0056b3;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <div class="login-container">
+        <div class="login-box">
+          <div class="login-header">
+            <h1>SITTA</h1>
+            <p>Sistem Informasi Tiras dan Transaksi Bahan Ajar</p>
+            <p class="subtitle">Universitas Terbuka</p>
+          </div>
+
+          <form @submit.prevent="handleLogin" class="login-form">
+            <div class="form-group">
+              <label for="email">Email</label>
+              <input
+                type="email"
+                id="email"
+                v-model="loginForm.email"
+                placeholder="Masukkan email Anda"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="password">Password</label>
+              <input
+                type="password"
+                id="password"
+                v-model="loginForm.password"
+                placeholder="Masukkan password Anda"
+                required
+              />
+            </div>
+
+            <button type="submit" class="btn-login">Login</button>
+
+            <div class="form-links">
+              <a href="#" @click.prevent="showModal('lupaPassword')"
+                >Lupa Password?</a
+              >
+              <a href="#" @click.prevent="showModal('daftar')">Daftar Akun</a>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Modal Lupa Password -->
+      <div
+        :class="['modal', { show: modals.lupaPassword }]"
+        @click.self="closeModal('lupaPassword')"
+      >
+        <div class="modal-content">
+          <span class="close" @click="closeModal('lupaPassword')">&times;</span>
+          <h2>Lupa Password</h2>
+          <form @submit.prevent="handleLupaPassword">
+            <div class="form-group">
+              <label for="emailReset">Email Terdaftar</label>
+              <input
+                type="email"
+                id="emailReset"
+                v-model="resetEmail"
+                placeholder="Masukkan email Anda"
+                required
+              />
+            </div>
+            <button type="submit" class="btn-submit">Kirim Link Reset</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Modal Daftar -->
+      <div
+        :class="['modal', { show: modals.daftar }]"
+        @click.self="closeModal('daftar')"
+      >
+        <div class="modal-content">
+          <span class="close" @click="closeModal('daftar')">&times;</span>
+          <h2>Daftar Akun Baru</h2>
+          <form @submit.prevent="handleDaftar">
+            <div class="form-group">
+              <label for="namaLengkap">Nama Lengkap</label>
+              <input
+                type="text"
+                id="namaLengkap"
+                v-model="daftarForm.nama"
+                placeholder="Masukkan nama lengkap"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="emailDaftar">Email</label>
+              <input
+                type="email"
+                id="emailDaftar"
+                v-model="daftarForm.email"
+                placeholder="Masukkan email"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="role">Role</label>
+              <select id="role" v-model="daftarForm.role" required>
+                <option value="">Pilih Role</option>
+                <option value="UPBJJ-UT">UPBJJ-UT</option>
+                <option value="Puslaba">Puslaba</option>
+                <option value="Fakultas">Fakultas</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="lokasi">Lokasi</label>
+              <input
+                type="text"
+                id="lokasi"
+                v-model="daftarForm.lokasi"
+                placeholder="Contoh: UPBJJ Jakarta"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="passwordDaftar">Password</label>
+              <input
+                type="password"
+                id="passwordDaftar"
+                v-model="daftarForm.password"
+                placeholder="Masukkan password (min 6 karakter)"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="konfirmasiPassword">Konfirmasi Password</label>
+              <input
+                type="password"
+                id="konfirmasiPassword"
+                v-model="daftarForm.konfirmasiPassword"
+                placeholder="Konfirmasi password"
+                required
+              />
+            </div>
+            <button type="submit" class="btn-submit">Daftar</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script>
+      const { createApp } = Vue;
+
+      createApp({
+        data() {
+          return {
+            loginForm: { email: "", password: "" },
+            resetEmail: "",
+            daftarForm: {
+              nama: "",
+              email: "",
+              role: "",
+              lokasi: "",
+              password: "",
+              konfirmasiPassword: "",
+            },
+            modals: { lupaPassword: false, daftar: false },
+          };
+        },
+        methods: {
+          async handleLogin() {
+            const { email, password } = this.loginForm;
+
+            if (!email || !password) {
+              return Swal.fire(
+                "Oops!",
+                "Email dan password wajib diisi.",
+                "warning"
+              );
+            }
+
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+              return Swal.fire("Format Salah", "Email tidak valid!", "error");
+            }
+
+            const userFound = dataPengguna.find(
+              (u) => u.email === email && u.password === password
+            );
+
+            if (userFound) {
+              await Swal.fire({
+                icon: "success",
+                title: `Selamat datang, ${userFound.nama}!`,
+                text: "Login berhasil. Mengarahkan ke dashboard...",
+                timer: 2000,
+                showConfirmButton: false,
+              });
+              sessionStorage.setItem("isLoggedIn", "true");
+              sessionStorage.setItem("userData", JSON.stringify(userFound));
+              window.location.href = "dashboard.html";
+            } else {
+              Swal.fire("Gagal!", "Email atau password salah.", "error");
+              this.loginForm.password = "";
+            }
+          },
+
+          async handleLupaPassword() {
+            if (!this.resetEmail)
+              return Swal.fire(
+                "Perhatian",
+                "Email tidak boleh kosong!",
+                "warning"
+              );
+
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(this.resetEmail))
+              return Swal.fire("Oops!", "Format email tidak valid.", "error");
+
+            const emailExists = dataPengguna.find(
+              (u) => u.email === this.resetEmail
+            );
+
+            if (emailExists) {
+              await Swal.fire(
+                "Berhasil!",
+                "Link reset password telah dikirim ke email Anda.",
+                "success"
+              );
+              this.closeModal("lupaPassword");
+              this.resetEmail = "";
+            } else {
+              Swal.fire("Gagal", "Email tidak terdaftar!", "error");
+            }
+          },
+
+          async handleDaftar() {
+            const { nama, email, role, lokasi, password, konfirmasiPassword } =
+              this.daftarForm;
+
+            if (
+              !nama ||
+              !email ||
+              !role ||
+              !lokasi ||
+              !password ||
+              !konfirmasiPassword
+            )
+              return Swal.fire(
+                "Lengkapi Data",
+                "Semua field harus diisi!",
+                "warning"
+              );
+
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email))
+              return Swal.fire(
+                "Email Salah",
+                "Format email tidak valid!",
+                "error"
+              );
+
+            if (password.length < 6)
+              return Swal.fire("Password Lemah", "Minimal 6 karakter.", "info");
+
+            if (password !== konfirmasiPassword)
+              return Swal.fire("Tidak Cocok", "Password tidak sama!", "error");
+
+            const emailExists = dataPengguna.find((u) => u.email === email);
+            if (emailExists)
+              return Swal.fire("Duplikat", "Email sudah terdaftar!", "warning");
+
+            dataPengguna.push({
+              id: dataPengguna.length + 1,
+              nama,
+              email,
+              password,
+              role,
+              lokasi,
+            });
+
+            await Swal.fire({
+              icon: "success",
+              title: "Pendaftaran Berhasil!",
+              html: `<b>${nama}</b> berhasil didaftarkan.<br>Silakan login menggunakan akun Anda.`,
+              timer: 2500,
+              showConfirmButton: false,
+            });
+
+            this.closeModal("daftar");
+            this.daftarForm = {
+              nama: "",
+              email: "",
+              role: "",
+              lokasi: "",
+              password: "",
+              konfirmasiPassword: "",
+            };
+          },
+
+          showModal(modalName) {
+            this.modals[modalName] = true;
+          },
+
+          closeModal(modalName) {
+            this.modals[modalName] = false;
+          },
+        },
+        mounted() {
+          document.getElementById("email").focus();
+        },
+      }).mount("#app");
+    </script>
+  </body>
+</html>
