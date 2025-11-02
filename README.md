@@ -223,51 +223,6 @@ mounted() {
 
 ---
 
-## 🎨 Perbedaan dengan Vanilla JavaScript
-
-### **Vanilla JS:**
-
-```javascript
-// Manual DOM manipulation
-document.getElementById("email").value = "";
-document.querySelector(".modal").style.display = "block";
-
-// Manual event listener
-document.getElementById("form").addEventListener("submit", function (e) {
-  e.preventDefault();
-  // handle submit
-});
-
-// Manual data update
-let items = [];
-items.push(newItem);
-renderTable(items); // manual re-render
-```
-
-### **Vue.js:**
-
-```javascript
-// Reactive data binding
-this.email = '';
-this.showModal = true;
-
-// Declarative event handling
-<form @submit.prevent="handleSubmit">
-
-// Reactive updates
-this.items.push(newItem); // auto re-render
-```
-
-**Keuntungan Vue.js:**
-
-- ✅ Less boilerplate code
-- ✅ Reactive & automatic UI updates
-- ✅ Declarative programming
-- ✅ Better code organization
-- ✅ Easier state management
-
----
-
 ## 📝 Cara Penggunaan
 
 ### Setup Awal
@@ -284,67 +239,6 @@ this.items.push(newItem); // auto re-render
 3. **Stok Bahan Ajar** → CRUD operations dengan real-time update
 4. **Tracking** → Cari nomor DO dan lihat timeline
 5. **Logout** → Kembali ke login
-
----
-
-## ✅ Checklist Kriteria Penilaian
-
-### 1. Struktur HTML Semantik (15 Poin) ✅
-
-- ✅ Semantic HTML5 tags
-- ✅ Valid structure dengan Vue directives
-- ✅ Complete document structure
-- ✅ Accessibility
-
-### 2. Desain CSS (15 Poin) ✅
-
-- ✅ External CSS file
-- ✅ Modern gradient design
-- ✅ Responsive layout
-- ✅ Animations & transitions
-- ✅ Dynamic styling dengan Vue
-
-### 3. Vue.js DOM Manipulation (25 Poin) ✅
-
-- ✅ Reactive data binding (v-model)
-- ✅ Event handling (@click, @submit)
-- ✅ Conditional rendering (v-if, v-show)
-- ✅ List rendering (v-for)
-- ✅ Computed properties
-- ✅ Methods untuk logic
-- ✅ Lifecycle hooks
-- ✅ CRUD operations
-
-### 4. Validasi Form & Alert (15 Poin) ✅
-
-- ✅ Email format validation
-- ✅ Password validation
-- ✅ Empty field validation
-- ✅ Alert messages
-- ✅ Error handling dengan Vue methods
-
-### 5. Modularitas File (5 Poin) ✅
-
-- ✅ Separated HTML, CSS, JS
-- ✅ Clean file structure
-- ✅ Organized code
-- ✅ Vue CDN integration
-
-### 6. Kreativitas (10 Poin) ✅
-
-- ✅ Vue.js framework implementation
-- ✅ Reactive UI updates
-- ✅ Modern component structure
-- ✅ Progress bar & timeline
-- ✅ Real-time search & filter
-- ✅ Dynamic greeting
-
-### 7. Video Penjelasan (15 Poin) 📹
-
-- Jelaskan Vue.js implementation
-- Demo reactive features
-- Explain data flow
-- Show CRUD operations
 
 ---
 
@@ -413,19 +307,6 @@ Array Data → v-for → Generate Elements → Render UI
 
 ---
 
-## 🚀 Advantages Over Vanilla JS
-
-| Feature          | Vanilla JS       | Vue.js           |
-| ---------------- | ---------------- | ---------------- |
-| DOM Updates      | Manual           | Automatic        |
-| Data Binding     | One-way          | Two-way          |
-| Event Handling   | addEventListener | @event directive |
-| State Management | Manual tracking  | Reactive         |
-| Code Length      | Longer           | Shorter          |
-| Maintainability  | Lower            | Higher           |
-
----
-
 ## 💻 Browser Support
 
 - Chrome (recommended)
@@ -433,16 +314,6 @@ Array Data → v-for → Generate Elements → Render UI
 - Edge
 - Safari
 - **Vue.js 3 via CDN** - No build step required
-
----
-
-## 📞 Contact & Support
-
-Jika ada pertanyaan tentang implementasi Vue.js:
-
-- Mata Kuliah: STSI4209 - Pemrograman Internet
-- Framework: Vue.js 3 (Options API)
-- Universitas Terbuka
 
 ---
 
